@@ -10,20 +10,20 @@ $NL = [Environment]::NewLine
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8; $Host.UI.RawUI.WindowTitle = "$AppName - Facility Project Archive" } catch {}
 function Header([string]$Section, $Project = $null) {
     Clear-Host
-    $border = "─" * 70
-    Write-Host "┌$border┐" -ForegroundColor DarkGray
-    Write-Host "│ " -NoNewline -ForegroundColor DarkGray
+    $border = "-" * 70
+    Write-Host "+$border+" -ForegroundColor DarkGray
+    Write-Host "| " -NoNewline -ForegroundColor DarkGray
     Write-Host $AppName -NoNewline -ForegroundColor DarkYellow
     Write-Host "  / FACILITY PROJECT ARCHIVE" -ForegroundColor Gray
-    Write-Host "├$border┤" -ForegroundColor DarkGray
-    if ($null -ne $Project) { Write-Host "│ ACTIVE PROJECT: $($Project.name)" -ForegroundColor Gray }
-    Write-Host "│ MODULE: $Section" -ForegroundColor White
-    Write-Host "└$border┘" -ForegroundColor DarkGray
+    Write-Host "+$border+" -ForegroundColor DarkGray
+    if ($null -ne $Project) { Write-Host "| ACTIVE PROJECT: $($Project.name)" -ForegroundColor Gray }
+    Write-Host "| MODULE: $Section" -ForegroundColor White
+    Write-Host "+$border+" -ForegroundColor DarkGray
     Write-Host ""
 }
 function Say([string]$Text, [string]$Kind = "info") {
     $c = if ($Kind -eq "ok") { "Green" } elseif ($Kind -eq "error") { "Red" } else { "DarkYellow" }
-    Write-Host "» $Text" -ForegroundColor $c
+    Write-Host "> $Text" -ForegroundColor $c
 }
 function Pause-UI { [void](Read-Host "PRESS ENTER TO CONTINUE") }
 function Ask([string]$Prompt) {
