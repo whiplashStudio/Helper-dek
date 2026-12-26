@@ -1,5 +1,10 @@
 @echo off
-title H.E.L.P.E.R. - Project Archive
+setlocal
 cd /d "%~dp0"
-powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0main.ps1"
-if errorlevel 1 pause
+if exist "%~dp0H.E.L.P.E.R.exe" (
+  start "" "%~dp0H.E.L.P.E.R.exe"
+  exit /b 0
+)
+echo H.E.L.P.E.R. desktop executable has not been downloaded yet.
+echo Open the GitHub Actions tab and download the latest H.E.L.P.E.R.-Windows-x64 artifact.
+pause
