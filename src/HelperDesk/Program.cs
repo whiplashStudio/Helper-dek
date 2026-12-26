@@ -100,9 +100,9 @@ sealed class MainWindow : Form
 
     void AddNav(Panel side, string text, int y, Action action)
     {
-        var b = new Button { Text = "  " + text, Location = new Point(8, y), Size = new Size(190, 38), FlatStyle = FlatStyle.Flat, TextAlign = ContentAlignment.MiddleLeft, BackColor = panel, ForeColor = fg, Font = new Font("Consolas", 9.5F) };
-        b.FlatAppearance.BorderColor = line;
-        b.FlatAppearance.MouseOverBackColor = panel2;
+        var b = new Button { Text = "│ > " + text, Location = new Point(8, y), Size = new Size(196, 30), FlatStyle = FlatStyle.Flat, TextAlign = ContentAlignment.MiddleLeft, BackColor = bg, ForeColor = fg, Font = new Font("Consolas", 9.5F) };
+        b.FlatAppearance.BorderSize = 0;
+        b.FlatAppearance.MouseOverBackColor = Color.FromArgb(0, 30, 8);
         b.Click += (_, _) => action();
         side.Controls.Add(b);
     }
@@ -124,9 +124,9 @@ sealed class MainWindow : Form
 
     Button ActionButton(string text, int x, int y, Action action, int width = 180)
     {
-        var b = new Button { Text = text, Location = new Point(x, y), Size = new Size(width, 38), FlatStyle = FlatStyle.Flat, BackColor = panel2, ForeColor = fg, Font = new Font("Consolas", 9.5F) };
-        b.FlatAppearance.BorderColor = line;
-        b.FlatAppearance.MouseOverBackColor = Color.FromArgb(43, 47, 43);
+        var b = new Button { Text = "│ " + text + " │", Location = new Point(x, y), Size = new Size(width, 30), FlatStyle = FlatStyle.Flat, BackColor = bg, ForeColor = fg, Font = new Font("Consolas", 9.5F), TextAlign = ContentAlignment.MiddleLeft };
+        b.FlatAppearance.BorderSize = 0;
+        b.FlatAppearance.MouseOverBackColor = Color.FromArgb(0, 30, 8);
         b.Click += (_, _) => action();
         content.Controls.Add(b);
         return b;
@@ -139,16 +139,19 @@ sealed class MainWindow : Form
     {
         active = null;
         Page("Main control", "FACILITY ARCHIVE SYSTEM  /  LOCAL NODE");
-        TextLabel("SYSTEM OVERVIEW", 30, 120, green);
-        TextLabel("┌──────────────────────────────────────────────────────────────┐", 30, 145, muted);
-        TextLabel("PROJECTS REGISTERED", 30, 165, muted);
-        TextLabel("│  PROJECTS REGISTERED : " + Projects().Count.ToString("000") + "                              │", 30, 165, amber);
-        TextLabel("└──────────────────────────────────────────────────────────────┘", 30, 190, muted);
-        TextLabel("SELECT MODULE", 30, 245, green);
-        ActionButton("[01] PROJECT DIRECTORY", 30, 310, ShowProjects, 240);
-        ActionButton("[02] SYSTEM INFORMATION", 285, 310, ShowSystem, 240);
-        TextLabel("ALL RECORDS ARE STORED LOCALLY ON THIS DEVICE.", 30, 400, muted);
-        TextLabel("READY_ ", 30, 450, green);
+        TextLabel("┌─ SYSTEM STATUS ─────────────────────────────────────────────┐", 30, 120, green, 540);
+        TextLabel("│ NODE                : LOCAL ARCHIVE", 30, 150, fg, 540);
+        TextLabel("│ CONNECTION          : LOCAL", 30, 172, fg, 540);
+        TextLabel("│ SYSTEM STATUS       : ONLINE", 30, 194, green, 540);
+        TextLabel("│ PROJECTS REGISTERED : " + Projects().Count.ToString("000"), 30, 216, fg, 540);
+        TextLabel("└────────────────────────────────────────────────────────────┘", 30, 240, green, 540);
+        TextLabel("┌─ AVAILABLE COMMANDS ────────────────────────────────────────┐", 30, 285, green, 540);
+        TextLabel("│ [01] PROJECT DIRECTORY", 30, 315, fg, 540);
+        TextLabel("│ [02] SYSTEM INFORMATION", 30, 337, fg, 540);
+        TextLabel("└────────────────────────────────────────────────────────────┘", 30, 361, green, 540);
+        ActionButton("OPEN PROJECT DIRECTORY", 30, 400, ShowProjects, 240);
+        ActionButton("SYSTEM INFORMATION", 285, 400, ShowSystem, 240);
+        TextLabel("READY_  AWAITING OPERATOR INPUT", 30, 460, green);
     }
 
     List<Project> Projects()
