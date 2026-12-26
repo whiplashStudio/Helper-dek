@@ -34,14 +34,14 @@ sealed class SoundReport
 
 sealed class MainWindow : Form
 {
-    readonly Color bg = Color.FromArgb(13, 15, 15);
-    readonly Color panel = Color.FromArgb(20, 23, 23);
-    readonly Color panel2 = Color.FromArgb(27, 30, 29);
-    readonly Color line = Color.FromArgb(66, 71, 68);
-    readonly Color fg = Color.FromArgb(205, 207, 198);
-    readonly Color muted = Color.FromArgb(123, 130, 123);
-    readonly Color amber = Color.FromArgb(190, 161, 76);
-    readonly Color green = Color.FromArgb(104, 151, 116);
+    readonly Color bg = Color.FromArgb(0, 0, 0);
+    readonly Color panel = Color.FromArgb(0, 0, 0);
+    readonly Color panel2 = Color.FromArgb(0, 0, 0);
+    readonly Color line = Color.FromArgb(0, 105, 35);
+    readonly Color fg = Color.FromArgb(0, 205, 65);
+    readonly Color muted = Color.FromArgb(0, 105, 35);
+    readonly Color amber = Color.FromArgb(80, 255, 115);
+    readonly Color green = Color.FromArgb(0, 255, 70);
     readonly string root = Path.Combine(AppContext.BaseDirectory, "HELPER_DATA");
     readonly string projectsDir;
     readonly Panel content = new();
@@ -66,18 +66,18 @@ sealed class MainWindow : Form
 
     void BuildShell()
     {
-        var top = new Panel { Dock = DockStyle.Top, Height = 58, BackColor = panel, Padding = new Padding(20, 0, 20, 0) };
-        var brand = new Label { Text = "H.E.L.P.E.R.", ForeColor = amber, Font = new Font("Consolas", 16, FontStyle.Bold), AutoSize = true, Location = new Point(20, 16) };
-        var sub = new Label { Text = "// FACILITY ARCHIVE CONTROL", ForeColor = muted, AutoSize = true, Location = new Point(174, 21) };
+        var top = new Panel { Dock = DockStyle.Top, Height = 82, BackColor = bg, Padding = new Padding(20, 0, 20, 0) };
+        var brand = new Label { Text = "H.E.L.P.E.R.", ForeColor = amber, Font = new Font("Consolas", 13, FontStyle.Bold), AutoSize = true, Location = new Point(20, 12) };
+        var sub = new Label { Text = " / FACILITY PROJECT ARCHIVE", ForeColor = fg, AutoSize = true, Location = new Point(145, 17) };
         activeLabel.Text = "NODE: LOCAL ARCHIVE     STATUS: ONLINE";
         activeLabel.ForeColor = green;
         activeLabel.AutoSize = true;
         activeLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        top.Controls.AddRange(new Control[] { brand, sub, activeLabel });
+        top.Controls.AddRange(new Control[] { brand, sub, activeLabel, new Label { Text = new string('─', 105), ForeColor = muted, AutoSize = true, Location = new Point(20, 43) }, new Label { Text = "MODULE: MAIN CONTROL", ForeColor = fg, AutoSize = true, Location = new Point(20, 57) } });
         top.Resize += (_, _) => activeLabel.Location = new Point(top.Width - activeLabel.Width - 22, 22);
         Controls.Add(top);
 
-        var side = new Panel { Dock = DockStyle.Left, Width = 220, BackColor = panel, Padding = new Padding(12, 18, 12, 12) };
+        var side = new Panel { Dock = DockStyle.Left, Width = 220, BackColor = bg, Padding = new Padding(12, 18, 12, 12) };
         side.Controls.Add(new Label { Text = "CONTROL MODULES", ForeColor = muted, AutoSize = true, Location = new Point(15, 18) });
         AddNav(side, "OVERVIEW", 58, ShowHome);
         AddNav(side, "PROJECT DIRECTORY", 104, ShowProjects);
@@ -112,7 +112,7 @@ sealed class MainWindow : Form
         content.Controls.Clear();
         pageTitle.Text = title.ToUpperInvariant();
         pageTitle.ForeColor = fg;
-        pageTitle.Font = new Font("Consolas", 17, FontStyle.Bold);
+        pageTitle.Font = new Font("Consolas", 12, FontStyle.Bold);
         pageTitle.AutoSize = true;
         pageTitle.Location = new Point(28, 20);
         content.Controls.Add(pageTitle);
@@ -139,13 +139,13 @@ sealed class MainWindow : Form
     {
         active = null;
         Page("Main control", "FACILITY ARCHIVE SYSTEM  /  LOCAL NODE");
-        TextLabel("SYSTEM OVERVIEW", 30, 120, green);
+        TextLabel("SYSTEM OVERVIEW", 30, 120, green);\n        TextLabel("┌──────────────────────────────────────────────────────────────┐", 30, 145, muted);
         TextLabel("PROJECTS REGISTERED", 30, 165, muted);
-        TextLabel(Projects().Count.ToString("000"), 30, 192, amber);
-        TextLabel("SELECT A MODULE TO ACCESS THE ARCHIVE", 30, 260, muted);
+        TextLabel("│  PROJECTS REGISTERED : " + Projects().Count.ToString("000") + "                              │", 30, 165, amber);\n        TextLabel("└──────────────────────────────────────────────────────────────┘", 30, 190, muted);
+        TextLabel("SELECT MODULE", 30, 245, green);
         ActionButton("[01] PROJECT DIRECTORY", 30, 310, ShowProjects, 240);
         ActionButton("[02] SYSTEM INFORMATION", 285, 310, ShowSystem, 240);
-        TextLabel("ALL RECORDS ARE STORED LOCALLY ON THIS DEVICE.", 30, 390, muted);
+        TextLabel("ALL RECORDS ARE STORED LOCALLY ON THIS DEVICE.", 30, 400, muted);\n        TextLabel("READY_ ", 30, 450, green);
     }
 
     List<Project> Projects()
@@ -180,7 +180,7 @@ sealed class MainWindow : Form
         Page("Project directory", "REGISTERED FACILITY PROJECTS");
         ActionButton("+ NEW PROJECT", 30, 112, CreateProject, 180);
         var projects = Projects();
-        var list = new ListBox { Location = new Point(30, 165), Size = new Size(Math.Max(400, content.ClientSize.Width - 65), Math.Max(220, content.ClientSize.Height - 205)), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, BackColor = panel, ForeColor = fg, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 11) };
+        var list = new ListBox { Location = new Point(30, 165), Size = new Size(Math.Max(400, content.ClientSize.Width - 65), Math.Max(220, content.ClientSize.Height - 205)), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, BackColor = bg, ForeColor = fg, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 11) };
         foreach (var p in projects) list.Items.Add(p.Name + "     //     " + p.Description);
         list.DoubleClick += (_, _) => { if (list.SelectedIndex >= 0) { active = projects[list.SelectedIndex]; ShowWorkspace(); } };
         content.Controls.Add(list);
@@ -234,7 +234,7 @@ sealed class MainWindow : Form
 
     ListBox MakeList(int x, int y)
     {
-        var list = new ListBox { Location = new Point(x, y), Size = new Size(Math.Max(400, content.ClientSize.Width - 65), Math.Max(180, content.ClientSize.Height - y - 105)), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, BackColor = panel, ForeColor = fg, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 10) };
+        var list = new ListBox { Location = new Point(x, y), Size = new Size(Math.Max(400, content.ClientSize.Width - 65), Math.Max(180, content.ClientSize.Height - y - 105)), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, BackColor = bg, ForeColor = fg, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Consolas", 10) };
         content.Controls.Add(list);
         return list;
     }
@@ -244,7 +244,7 @@ sealed class MainWindow : Form
         if (active == null) return;
         Page("Log database", "CREATE / SEARCH / EDIT / VIEW / DELETE RECORDS");
         ActionButton("+ NEW LOG", 30, 112, CreateLog, 140);
-        var search = new TextBox { Location = new Point(185, 116), Width = 260, BackColor = panel, ForeColor = fg, BorderStyle = BorderStyle.FixedSingle, Font = Font };
+        var search = new TextBox { Location = new Point(185, 116), Width = 260, BackColor = bg, ForeColor = fg, BorderStyle = BorderStyle.FixedSingle, Font = Font };
         content.Controls.Add(search);
         var list = MakeList(30, 165);
         void Reload() {
@@ -266,7 +266,7 @@ sealed class MainWindow : Form
         var body = AskMultiline("NEW LOG RECORD", "ENTER LOG CONTENT");
         if (body == null) return;
         var path = Path.Combine(Folder("logs"), DateTime.Now.ToString("yyyyMMdd_HHmmss") + "_" + SafeName(title) + ".txt");
-        File.WriteAllText(path, "H.E.L.P.E.R. / PROJECT LOG\r\nTITLE: " + title + "\r\nCREATED: " + DateTime.Now + "\r\n" + new string('-', 60) + "\r\n" + body);
+        File.WriteAllText(path, "H.E.L.P.E.R. / PROJECT LOG\r\nTITLE: " + title + "\r\nCREATED: " + DateTime.Now + "\r\n" + new string('─', 60) + "\r\n" + body);
         ShowLogs();
     }
 
@@ -393,7 +393,7 @@ sealed class MainWindow : Form
         w.Controls.Add(box);
         if (canPlay && audioPath != null && File.Exists(audioPath))
         {
-            var b = new Button { Text = "PLAY ATTACHED AUDIO", Dock = DockStyle.Bottom, Height = 42, BackColor = panel2, ForeColor = fg, FlatStyle = FlatStyle.Flat };
+            var b = new Button { Text = "PLAY ATTACHED AUDIO", Dock = DockStyle.Bottom, Height = 42, BackColor = bg, ForeColor = fg, FlatStyle = FlatStyle.Flat };
             b.Click += (_, _) => Process.Start(new ProcessStartInfo(audioPath) { UseShellExecute = true });
             w.Controls.Add(b);
         }
@@ -404,7 +404,7 @@ sealed class MainWindow : Form
     {
         using var f = new Form { Text = title, Size = new Size(520, 190), BackColor = bg, ForeColor = fg, StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false };
         var l = new Label { Text = label, ForeColor = muted, Location = new Point(18, 18), AutoSize = true };
-        var t = new TextBox { Text = initial ?? "", Location = new Point(18, 48), Width = 465, BackColor = panel, ForeColor = fg, BorderStyle = BorderStyle.FixedSingle };
+        var t = new TextBox { Text = initial ?? "", Location = new Point(18, 48), Width = 465, BackColor = bg, ForeColor = fg, BorderStyle = BorderStyle.FixedSingle };
         var ok = new Button { Text = "CONFIRM", DialogResult = DialogResult.OK, Location = new Point(290, 92), Width = 90, BackColor = panel2, ForeColor = fg, FlatStyle = FlatStyle.Flat };
         var cancel = new Button { Text = "CANCEL", DialogResult = DialogResult.Cancel, Location = new Point(390, 92), Width = 90, BackColor = panel2, ForeColor = fg, FlatStyle = FlatStyle.Flat };
         f.Controls.AddRange(new Control[] { l, t, ok, cancel }); f.AcceptButton = ok; f.CancelButton = cancel;
