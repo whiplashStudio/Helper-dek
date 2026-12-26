@@ -8,22 +8,31 @@ $ProjectsPath = Join-Path $Data "PROJECTS"
 $SystemPath = Join-Path $Data "SYSTEM"
 $NL = [Environment]::NewLine
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8; $Host.UI.RawUI.WindowTitle = "$AppName - Facility Project Archive" } catch {}
+function FrameText([string]$Text, [string]$Color = "Gray") {
+    $max = $script:UiWidth - 4
+    if ($Text.Length -gt $max) { $Text = $Text.Substring(0,$max) }
+    Write-Host ("| " + $Text.PadRight($max) + " |") -ForegroundColor $Color
+}
 function Header([string]$Section, $Project = $null) {
     Clear-Host
-    $border = "-" * 70
-    Write-Host "+$border+" -ForegroundColor DarkGray
-    Write-Host "| " -NoNewline -ForegroundColor DarkGray
-    Write-Host $AppName -NoNewline -ForegroundColor DarkYellow
-    Write-Host "  / FACILITY PROJECT ARCHIVE" -ForegroundColor Gray
-    Write-Host "+$border+" -ForegroundColor DarkGray
-    if ($null -ne $Project) { Write-Host "| ACTIVE PROJECT: $($Project.name)" -ForegroundColor Gray }
-    Write-Host "| MODULE: $Section" -ForegroundColor White
-    Write-Host "+$border+" -ForegroundColor DarkGray
+    try { $script:UiWidth = [Math]::Max(76, [Math]::Min(150, $Host.UI.RawUI.WindowSize.Width - 2)) } catch { $script:UiWidth = 100 }
+    $border = "-" * ($script:UiWidth - 2)
+    Write-Host ("+" + $border + "+") -ForegroundColor DarkGray
+    FrameText ("H.E.L.P.E.R.  //  FACILITY ARCHIVE CONTROL") "DarkYellow"
+    Write-Host ("+" + $border + "+") -ForegroundColor DarkGray
+    FrameText ("NODE: LOCAL ARCHIVE     VERSION: " + $Version + "     STATUS: ONLINE") "DarkGreen"
+    if ($null -ne $Project) {
+        FrameText ("ACTIVE PROJECT: " + $Project.name) "Gray"
+    } else {
+        FrameText "ACTIVE PROJECT: NONE" "DarkGray"
+    }
+    FrameText ("CURRENT MODULE: " + $Section.ToUpperInvariant()) "White"
+    Write-Host ("+" + $border + "+") -ForegroundColor DarkGray
     Write-Host ""
 }
 function Say([string]$Text, [string]$Kind = "info") {
-    $c = if ($Kind -eq "ok") { "Green" } elseif ($Kind -eq "error") { "Red" } else { "DarkYellow" }
-    Write-Host "> $Text" -ForegroundColor $c
+    $c = if ($Kind -eq "ok") { "Green" } elseif ($Kind -eq "error") { "Red" } else { "Gray" }
+    Write-Host ("  >> " + $Text) -ForegroundColor $c
 }
 function Pause-UI { [void](Read-Host "PRESS ENTER TO CONTINUE") }
 function Ask([string]$Prompt) {
@@ -191,19 +200,35 @@ function Workspace($Project) {
     while($true){
         Header "PROJECT WORKSPACE" $Project;$f=Folders $Project;$counts=@{}
         foreach($k in $f.Keys){$counts[$k]=@(GetFiles $f[$k]).Count}
-        Write-Host "PROJECT ID: $($Project.id)" -ForegroundColor Gray
-        Write-Host "LOGS: $($counts.logs)    SOUND REPORTS: $($counts.sound_reports)"
-        Write-Host "BLUEPRINTS: $($counts.blueprints)    IMAGES: $($counts.images)"
-        Write-Host "";Write-Host " [1] LOG DATABASE";Write-Host " [2] SOUND REPORTS";Write-Host " [3] BLUEPRINTS";Write-Host " [4] IMAGES";Write-Host " [5] PROJECT SETTINGS";Write-Host " [0] CLOSE PROJECT"
-        $c=Read-Host "COMMAND";if($c -eq "0"){return}
-        elseif($c -eq "1"){Logs $Project}elseif($c -eq "2"){Sounds $Project}elseif($c -eq "3"){Media $Project "blueprints"}elseif($c -eq "4"){Media $Project "images"}elseif($c -eq "5"){ProjectSettings $Project}
+        FrameText ("PROJECT ID: " + $Project.id) "DarkGray"
+        Write-Host ""
+        Write-Host "   ARCHIVE INDEX" -ForegroundColor DarkGreen
+        Write-Host ("   LOG RECORDS       : {0,-6} SOUND REPORTS : {1}" -f $counts.logs,$counts.sound_reports) -ForegroundColor Gray
+        Write-Host ("   BLUEPRINT FILES   : {0,-6} IMAGE FILES   : {1}" -f $counts.blueprints,$counts.images) -ForegroundColor Gray
+        Write-Host ""
+        Write-Host "   MODULE ACCESS" -ForegroundColor DarkGreen
+        Write-Host "   [01]  LOG DATABASE" -ForegroundColor Gray
+        Write-Host "   [02]  SOUND REPORTS" -ForegroundColor Gray
+        Write-Host "   [03]  BLUEPRINT ARCHIVE" -ForegroundColor Gray
+        Write-Host "   [04]  IMAGE ARCHIVE" -ForegroundColor Gray
+        Write-Host "   [05]  PROJECT SETTINGS" -ForegroundColor Gray
+        Write-Host "   [00]  CLOSE PROJECT" -ForegroundColor DarkGray
+        $c=Read-Host "   ENTER COMMAND";if($c -eq "0" -or $c -eq "00"){return}
+        elseif($c -eq "1" -or $c -eq "01"){Logs $Project}elseif($c -eq "2" -or $c -eq "02"){Sounds $Project}elseif($c -eq "3" -or $c -eq "03"){Media $Project "blueprints"}elseif($c -eq "4" -or $c -eq "04"){Media $Project "images"}elseif($c -eq "5" -or $c -eq "05"){ProjectSettings $Project}
     }
 }
 function Main {
     Init
     while($true){
-        Header "MAIN CONTROL";Write-Host " [1] PROJECT DIRECTORY";Write-Host " [2] SYSTEM INFORMATION";Write-Host " [0] SHUT DOWN"
-        $c=Read-Host "ENTER COMMAND"
+        Header "MAIN CONTROL"
+        FrameText "ARCHIVE SERVICES" "DarkGreen"
+        Write-Host ""
+        Write-Host "   [01]  PROJECT DIRECTORY" -ForegroundColor Gray
+        Write-Host "   [02]  SYSTEM INFORMATION" -ForegroundColor Gray
+        Write-Host "   [00]  SHUT DOWN" -ForegroundColor DarkGray
+        Write-Host ""
+        Write-Host ("   " + ("-" * [Math]::Min(44,($script:UiWidth - 8)))) -ForegroundColor DarkGray
+        $c=Read-Host "   ENTER COMMAND"
         if($c -eq "0"){Clear-Host;Write-Host $AppName -ForegroundColor DarkYellow;Write-Host "SESSION CLOSED. PROJECT DATA RETAINED." -ForegroundColor Gray;return}
         elseif($c -eq "1"){$p=SelectProject;if($null -ne $p){Workspace $p}}
         elseif($c -eq "2"){Header "SYSTEM INFORMATION";Write-Host "APPLICATION: $AppName";Write-Host "VERSION: $Version";Write-Host "POWERSHELL: $($PSVersionTable.PSVersion)";Write-Host "DATA STORE: $Data";Write-Host "REGISTERED PROJECTS: $(@(GetProjects).Count)";Pause-UI}
