@@ -66,18 +66,36 @@ sealed class MainWindow : Form
 
     void BuildShell()
     {
-        var top = new Panel { Dock = DockStyle.Top, Height = 82, BackColor = bg, Padding = new Padding(20, 0, 20, 0) };
+        // Use a real grid for the shell. Docking three sibling panels caused
+        // the fill panel to extend underneath the sidebar on some Windows layouts.
+        var shell = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = bg,
+            ColumnCount = 2,
+            RowCount = 2,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty
+        };
+        shell.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220));
+        shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        shell.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
+        shell.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var top = new Panel { Dock = DockStyle.Fill, BackColor = bg, Margin = Padding.Empty };
         var brand = new Label { Text = "H.E.L.P.E.R.", ForeColor = amber, Font = new Font("Consolas", 13, FontStyle.Bold), AutoSize = true, Location = new Point(20, 12) };
         var sub = new Label { Text = " / FACILITY PROJECT ARCHIVE", ForeColor = fg, AutoSize = true, Location = new Point(145, 17) };
         activeLabel.Text = "NODE: LOCAL ARCHIVE     STATUS: ONLINE";
         activeLabel.ForeColor = green;
         activeLabel.AutoSize = true;
-        activeLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        top.Controls.AddRange(new Control[] { brand, sub, activeLabel, new Label { Text = new string('─', 105), ForeColor = muted, AutoSize = true, Location = new Point(20, 43) }, new Label { Text = "MODULE: MAIN CONTROL", ForeColor = fg, AutoSize = true, Location = new Point(20, 57) } });
-        top.Resize += (_, _) => activeLabel.Location = new Point(top.Width - activeLabel.Width - 22, 22);
-        Controls.Add(top);
+        top.Controls.AddRange(new Control[] {
+            brand, sub, activeLabel,
+            new Label { Text = new string('─', 105), ForeColor = muted, AutoSize = true, Location = new Point(20, 43) },
+            new Label { Text = "MODULE: MAIN CONTROL", ForeColor = fg, AutoSize = true, Location = new Point(20, 57) }
+        });
+        top.Resize += (_, _) => activeLabel.Location = new Point(Math.Max(360, top.ClientSize.Width - activeLabel.Width - 22), 22);
 
-        var side = new Panel { Dock = DockStyle.Left, Width = 220, BackColor = bg, Padding = new Padding(12, 18, 12, 12) };
+        var side = new Panel { Dock = DockStyle.Fill, BackColor = bg, Padding = new Padding(12, 18, 12, 12), Margin = Padding.Empty };
         side.Controls.Add(new Label { Text = "CONTROL MODULES", ForeColor = muted, AutoSize = true, Location = new Point(15, 18) });
         AddNav(side, "OVERVIEW", 58, ShowHome);
         AddNav(side, "PROJECT DIRECTORY", 104, ShowProjects);
@@ -87,15 +105,17 @@ sealed class MainWindow : Form
         AddNav(side, "IMAGE ARCHIVE", 288, () => RequireProject(() => ShowMedia("images")));
         AddNav(side, "PROJECT SETTINGS", 334, () => RequireProject(ShowSettings));
         side.Controls.Add(new Label { Text = "H.E.L.P.E.R. DESK\nBUILD 2.0.0\nLOCAL STORAGE", ForeColor = muted, AutoSize = true, Location = new Point(15, 520) });
-        Controls.Add(side);
 
         content.Dock = DockStyle.Fill;
         content.Padding = new Padding(28, 24, 28, 24);
         content.BackColor = bg;
-        Controls.Add(content);
-        content.BringToFront();
-        side.BringToFront();
-        top.BringToFront();
+        content.Margin = Padding.Empty;
+
+        shell.Controls.Add(top, 0, 0);
+        shell.SetColumnSpan(top, 2);
+        shell.Controls.Add(side, 0, 1);
+        shell.Controls.Add(content, 1, 1);
+        Controls.Add(shell);
     }
 
     void AddNav(Panel side, string text, int y, Action action)
