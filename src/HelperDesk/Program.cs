@@ -139,13 +139,16 @@ sealed class MainWindow : Form
     {
         active = null;
         Page("Main control", "FACILITY ARCHIVE SYSTEM  /  LOCAL NODE");
-        TextLabel("SYSTEM OVERVIEW", 30, 120, green);\n        TextLabel("┌──────────────────────────────────────────────────────────────┐", 30, 145, muted);
+        TextLabel("SYSTEM OVERVIEW", 30, 120, green);
+        TextLabel("┌──────────────────────────────────────────────────────────────┐", 30, 145, muted);
         TextLabel("PROJECTS REGISTERED", 30, 165, muted);
-        TextLabel("│  PROJECTS REGISTERED : " + Projects().Count.ToString("000") + "                              │", 30, 165, amber);\n        TextLabel("└──────────────────────────────────────────────────────────────┘", 30, 190, muted);
+        TextLabel("│  PROJECTS REGISTERED : " + Projects().Count.ToString("000") + "                              │", 30, 165, amber);
+        TextLabel("└──────────────────────────────────────────────────────────────┘", 30, 190, muted);
         TextLabel("SELECT MODULE", 30, 245, green);
         ActionButton("[01] PROJECT DIRECTORY", 30, 310, ShowProjects, 240);
         ActionButton("[02] SYSTEM INFORMATION", 285, 310, ShowSystem, 240);
-        TextLabel("ALL RECORDS ARE STORED LOCALLY ON THIS DEVICE.", 30, 400, muted);\n        TextLabel("READY_ ", 30, 450, green);
+        TextLabel("ALL RECORDS ARE STORED LOCALLY ON THIS DEVICE.", 30, 400, muted);
+        TextLabel("READY_ ", 30, 450, green);
     }
 
     List<Project> Projects()
