@@ -1,18 +1,37 @@
-## H.E.L.P.E.R. (Windows-native)
+# H.E.L.P.E.R. Desk
 
-No Python or third-party modules required. Uses built-in Windows PowerShell.
+H.E.L.P.E.R. is a Windows desktop archive application with a dark industrial terminal-inspired interface. It runs as a normal window and does not open CMD or PowerShell.
 
-### Run
-Double-click `START_HELPER.bat`.
+## Get the Windows application
 
-### Features
-- Independent project workspaces and metadata
-- Create, view and delete project logs
+1. Open the repository's **Actions** tab.
+2. Select the latest **Build H.E.L.P.E.R. for Windows** run.
+3. Under **Artifacts**, download **H.E.L.P.E.R.-Windows-x64**.
+4. Extract the ZIP and run `H.E.L.P.E.R.exe`.
+
+The build is self-contained for Windows 10/11 x64. No Python or .NET installation is required on the computer running the app.
+
+## Features
+
+- Project directory with independent project workspaces
+- Create, view, edit, search and delete logs
 - Sound reports with notes and optional audio attachments
-- Open attached audio with the Windows default player
-- Import, open and delete blueprint and image files
+- Open attached audio in the Windows default player
+- Import, view and delete blueprint and image files
+- Built-in image viewer for common image formats
 - Rename, describe and delete projects with confirmation
-- Local storage in `HELPER_DATA/` beside the application
+- Local project storage in `HELPER_DATA/PROJECTS` beside the executable
 
-### Requirements
-Windows 10 or Windows 11 with Windows PowerShell. Images, blueprints and audio open in the default Windows application because plain CMD cannot reliably render arbitrary media formats inside the terminal. Back up `HELPER_DATA/` to preserve your archive.
+## Build locally
+
+Install the .NET 8 SDK on Windows, then run:
+
+```powershell
+dotnet publish src/HelperDesk/HelperDesk.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+```
+
+The executable is `publish/H.E.L.P.E.R.exe`.
+
+## Data
+
+Keep the `HELPER_DATA` folder beside the executable when moving or backing up the archive. Existing project folders created by the PowerShell edition are read by the desktop edition.
