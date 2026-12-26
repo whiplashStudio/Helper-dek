@@ -58,7 +58,7 @@ function GetProjects {
     $out = @()
     foreach ($dir in (Get-ChildItem -LiteralPath $ProjectsPath -Directory)) {
         $meta = ReadJson (Join-Path $dir.FullName "project.json") $null
-        if ($null -ne $meta -and $meta.id) { $meta | Add-Member path $dir.FullName -Force; $out += $meta }
+        if ($null -ne $meta -and $meta.id) { $meta | Add-Member -NotePropertyName path -NotePropertyValue $dir.FullName -Force; $out += $meta }
     }
     return @($out | Sort-Object name)
 }
