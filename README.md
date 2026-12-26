@@ -1,25 +1,18 @@
-# H.E.L.P.E.R.
+## H.E.L.P.E.R. (Windows-native)
 
-Hardware & Engineering Log, Project and Equipment Repository.
+No Python or third-party modules required. Uses built-in Windows PowerShell.
 
-A local-first project archive designed to run in a Windows CMD or terminal window. Python standard library only.
+### Run
+Double-click `START_HELPER.bat`.
 
-## Run on Windows
+### Features
+- Independent project workspaces and metadata
+- Create, view and delete project logs
+- Sound reports with notes and optional audio attachments
+- Open attached audio with the Windows default player
+- Import, open and delete blueprint and image files
+- Rename, describe and delete projects with confirmation
+- Local storage in `HELPER_DATA/` beside the application
 
-1. Install Python 3.10 or newer and enable "Add Python to PATH".
-2. Download or clone this repository.
-3. Double-click START_HELPER.bat, or open CMD in this folder and run: python main.py
-
-## Included
-
-- Separate project workspaces with their own folders and metadata.
-- Create, read and delete timestamped project logs.
-- Create sound reports with notes and optional audio attachments.
-- WAV playback inside the running Windows session. Other audio formats open in the default player.
-- Import, open and delete blueprint and image files.
-- Rename projects, edit descriptions and delete projects with confirmation.
-- All data is stored locally in HELPER_DATA beside the application.
-
-## Notes
-
-Plain CMD cannot reliably render arbitrary image formats inside the terminal, so images and blueprints open in the operating system's default viewer. H.E.L.P.E.R. itself remains in the terminal. Back up HELPER_DATA to preserve your archive.
+### Requirements
+Windows 10 or Windows 11 with Windows PowerShell. Images, blueprints and audio open in the default Windows application because plain CMD cannot reliably render arbitrary media formats inside the terminal. Back up `HELPER_DATA/` to preserve your archive.
