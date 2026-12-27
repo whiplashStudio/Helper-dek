@@ -7,11 +7,19 @@ namespace HelperDesk;
 
 internal static class Program
 {
+    public static string? StartupProject { get; private set; }
+
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (args[i].Equals("--load", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                StartupProject = args[++i];
+        }
+
         ApplicationConfiguration.Initialize();
-        Application.Run(new MainWindow());
+        Application.Run(new MainWindow(StartupProject));
     }
 }
 
@@ -42,18 +50,20 @@ sealed class MainWindow : Form
     readonly Color muted = Color.FromArgb(0, 105, 35);
     readonly Color amber = Color.FromArgb(80, 255, 115);
     readonly Color green = Color.FromArgb(0, 255, 70);
-    readonly string root = Path.Combine(AppContext.BaseDirectory, "HELPER_DATA");
+    const string BuildVersion = "2.1.0";
+    readonly string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "H.E.L.P.E.R.", "DATA");
     readonly string projectsDir;
     readonly Panel content = new();
     readonly Label pageTitle = new();
     readonly Label activeLabel = new();
     Project? active;
 
-    public MainWindow()
+    public MainWindow(string? startupProject = null)
     {
         projectsDir = Path.Combine(root, "PROJECTS");
+        PreparePersistentStorage();
         Directory.CreateDirectory(projectsDir);
-        Text = "H.E.L.P.E.R.  |  Facility Archive Control";
+        Text = "H.E.L.P.E.R.  |  NIGHT SHIFT FACILITY CONTROL";
         MinimumSize = new Size(940, 620);
         Size = new Size(1180, 760);
         StartPosition = FormStartPosition.CenterScreen;
@@ -61,7 +71,45 @@ sealed class MainWindow : Form
         ForeColor = fg;
         Font = new Font("Consolas", 10F);
         BuildShell();
-        ShowHome();
+        if (!string.IsNullOrWhiteSpace(startupProject))
+        {
+            active = Projects().FirstOrDefault(p =>
+                p.Name.Equals(startupProject, StringComparison.OrdinalIgnoreCase) ||
+                p.Id.Equals(startupProject, StringComparison.OrdinalIgnoreCase));
+            if (active != null) ShowWorkspace();
+            else { ShowHome(); Shown += (_, _) => MessageBox.Show(this, "PROJECT NOT FOUND: " + startupProject, "H.E.L.P.E.R. LOAD ERROR", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+        else ShowHome();
+    }
+
+    void PreparePersistentStorage()
+    {
+        var oldRoot = Path.Combine(AppContext.BaseDirectory, "HELPER_DATA");
+        if (!Directory.Exists(root) && Directory.Exists(oldRoot))
+            CopyDirectory(oldRoot, root);
+
+        Directory.CreateDirectory(Path.Combine(root, "BACKUPS"));
+        var versionFile = Path.Combine(root, "installed-version.txt");
+        var previousVersion = File.Exists(versionFile) ? File.ReadAllText(versionFile).Trim() : "";
+        if (!string.IsNullOrWhiteSpace(previousVersion) && previousVersion != BuildVersion)
+        {
+            var source = Path.Combine(root, "PROJECTS");
+            if (Directory.Exists(source) && Directory.EnumerateFileSystemEntries(source).Any())
+            {
+                var backup = Path.Combine(root, "BACKUPS", "BEFORE_" + BuildVersion + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+                CopyDirectory(source, Path.Combine(backup, "PROJECTS"));
+            }
+        }
+        File.WriteAllText(versionFile, BuildVersion);
+    }
+
+    static void CopyDirectory(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var file in Directory.GetFiles(source))
+            File.Copy(file, Path.Combine(destination, Path.GetFileName(file)), true);
+        foreach (var directory in Directory.GetDirectories(source))
+            CopyDirectory(directory, Path.Combine(destination, Path.GetFileName(directory)));
     }
 
     void BuildShell()
@@ -83,15 +131,15 @@ sealed class MainWindow : Form
         shell.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var top = new Panel { Dock = DockStyle.Fill, BackColor = bg, Margin = Padding.Empty };
-        var brand = new Label { Text = "H.E.L.P.E.R.", ForeColor = amber, Font = new Font("Consolas", 13, FontStyle.Bold), AutoSize = true, Location = new Point(20, 12) };
-        var sub = new Label { Text = " / FACILITY PROJECT ARCHIVE", ForeColor = fg, AutoSize = true, Location = new Point(145, 17) };
+        var brand = new Label { Text = "H.E.L.P.E.R.", ForeColor = amber, Font = new Font("Consolas", 14, FontStyle.Bold), AutoSize = true, Location = new Point(20, 10) };
+        var sub = new Label { Text = " / NIGHT SHIFT FACILITY CONTROL", ForeColor = fg, AutoSize = true, Location = new Point(145, 16) };
         activeLabel.Text = "NODE: LOCAL ARCHIVE     STATUS: ONLINE";
         activeLabel.ForeColor = green;
         activeLabel.AutoSize = true;
         top.Controls.AddRange(new Control[] {
             brand, sub, activeLabel,
-            new Label { Text = new string('─', 105), ForeColor = muted, AutoSize = true, Location = new Point(20, 43) },
-            new Label { Text = "MODULE: MAIN CONTROL", ForeColor = fg, AutoSize = true, Location = new Point(20, 57) }
+            new Label { Text = new string('═', 105), ForeColor = amber, AutoSize = true, Location = new Point(20, 42) },
+            new Label { Text = "SECURITY LEVEL: INTERNAL     SHIFT: NIGHT     TERMINAL: 01", ForeColor = fg, AutoSize = true, Location = new Point(20, 58) }
         });
         top.Resize += (_, _) => activeLabel.Location = new Point(Math.Max(360, top.ClientSize.Width - activeLabel.Width - 22), 22);
 
@@ -159,19 +207,19 @@ sealed class MainWindow : Form
     {
         active = null;
         Page("Main control", "FACILITY ARCHIVE SYSTEM  /  LOCAL NODE");
-        TextLabel("┌─ SYSTEM STATUS ─────────────────────────────────────────────┐", 30, 120, green, 540);
-        TextLabel("│ NODE                : LOCAL ARCHIVE", 30, 150, fg, 540);
-        TextLabel("│ CONNECTION          : LOCAL", 30, 172, fg, 540);
-        TextLabel("│ SYSTEM STATUS       : ONLINE", 30, 194, green, 540);
-        TextLabel("│ PROJECTS REGISTERED : " + Projects().Count.ToString("000"), 30, 216, fg, 540);
-        TextLabel("└────────────────────────────────────────────────────────────┘", 30, 240, green, 540);
-        TextLabel("┌─ AVAILABLE COMMANDS ────────────────────────────────────────┐", 30, 285, green, 540);
-        TextLabel("│ [01] PROJECT DIRECTORY", 30, 315, fg, 540);
-        TextLabel("│ [02] SYSTEM INFORMATION", 30, 337, fg, 540);
-        TextLabel("└────────────────────────────────────────────────────────────┘", 30, 361, green, 540);
-        ActionButton("OPEN PROJECT DIRECTORY", 30, 400, ShowProjects, 240);
-        ActionButton("SYSTEM INFORMATION", 285, 400, ShowSystem, 240);
-        TextLabel("READY_  AWAITING OPERATOR INPUT", 30, 460, green);
+        TextLabel("╔═ FACILITY STATUS ═══════════════════════════════════════════╗", 30, 120, amber, 620);
+        TextLabel("║ LOCATION            : UNKNOWN FACILITY", 30, 150, fg, 620);
+        TextLabel("║ SECURITY NETWORK    : CONNECTED", 30, 172, fg, 620);
+        TextLabel("║ NIGHT SHIFT STATUS  : ACTIVE", 30, 194, green, 620);
+        TextLabel("║ ARCHIVED PROJECTS   : " + Projects().Count.ToString("000"), 30, 216, fg, 620);
+        TextLabel("╚═════════════════════════════════════════════════════════════╝", 30, 240, amber, 620);
+        TextLabel("╔═ OPERATOR ACCESS ═══════════════════════════════════════════╗", 30, 285, amber, 620);
+        TextLabel("║ [01] PROJECT DIRECTORY", 30, 315, fg, 620);
+        TextLabel("║ [02] SYSTEM DIAGNOSTICS", 30, 337, fg, 620);
+        TextLabel("╚═════════════════════════════════════════════════════════════╝", 30, 361, amber, 620);
+        ActionButton("ACCESS PROJECT DIRECTORY", 30, 400, ShowProjects, 260);
+        ActionButton("RUN SYSTEM DIAGNOSTICS", 305, 400, ShowSystem, 260);
+        TextLabel("WARNING: UNAUTHORISED ACCESS WILL BE LOGGED_", 30, 460, amber);
     }
 
     List<Project> Projects()
@@ -405,11 +453,13 @@ sealed class MainWindow : Form
     {
         Page("System information", "LOCAL NODE DIAGNOSTICS");
         TextLabel("APPLICATION      : H.E.L.P.E.R. DESK", 30, 125);
-        TextLabel("VERSION          : 2.0.0", 30, 160);
+        TextLabel("VERSION          : " + BuildVersion, 30, 160);
         TextLabel(".NET RUNTIME     : " + Environment.Version, 30, 195);
         TextLabel("OPERATING SYSTEM : " + Environment.OSVersion, 30, 230);
         TextLabel("PROJECTS         : " + Projects().Count, 30, 265);
         TextLabel("DATA STORE       : " + root, 30, 300, muted, content.ClientSize.Width - 60);
+        TextLabel("VERSION BACKUPS  : " + Path.Combine(root, "BACKUPS"), 30, 335, muted, content.ClientSize.Width - 60);
+        TextLabel("CMD LOAD         : HELPER load \"PROJECT NAME\"", 30, 370, amber, content.ClientSize.Width - 60);
     }
 
     void ShowTextWindow(string title, string text, bool canPlay, string? audioPath)
